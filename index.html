@@ -72,7 +72,7 @@ input[type=text]{min-height:48px;padding:8px 14px;border:1px solid var(--line);b
 </style>
 </head>
 <body>
-<nav aria-label="주 메뉴"><div class="w"><a href="#today">오늘</a><a href="#course">전체 과정</a><a href="#dashboard">대시보드</a><a href="#terms">용어 백과</a><a href="#library">논문과 자료</a><a href="#models">모델 동향</a></div></nav>
+<nav aria-label="주 메뉴"><div class="w"><a href="#dashboard">대시보드</a><a href="#today">오늘</a><a href="#course">전체 과정</a><a href="#terms">용어 백과</a><a href="#library">논문과 자료</a><a href="#models">모델 동향</a></div></nav>
 <div id="app"></div>
 <footer class="w">
 <h2>이 자료에 대하여</h2>
@@ -108,7 +108,7 @@ window.App = {
   setMemoSync(v) { S.sm = v; save('sm'); },
   forget(uid) { try { localStorage.removeItem(`${BASE}:${uid}`); } catch {} },
   keepAsLocal(uid) { write(BASE, mergeState(mergeState(read(BASE), read(`${BASE}:${uid}`)), S)); if (saveOk) App.forget(uid); },
-  accountChanged() { if (location.hash === '#dashboard') drawAccount(); }
+  accountChanged() { drawAccount(); }
 };
 // 메모를 쓰는 중에는 화면을 다시 그리지 않는다
 function redraw() { if (document.activeElement?.id !== 'memo') route(false); }
@@ -233,7 +233,7 @@ function dashboard() {
   const from = [ago.getFullYear(), ago.getMonth() + 1, ago.getDate()].map(x => String(x).padStart(2, '0')).join('-');
   const nums = [[`${n} / ${DAYS.length}`, '완료한 날'], [`${streak(S, local())}일`, '연속 학습'], [`${Object.values(S.done).filter(d => d >= from).length}일치`, '최근 7일에 끝낸 분량'], [sum.last ? sum.last.replaceAll('-', '.') : '아직 없음', '최근 학습일']];
   app.innerHTML = `<header><div class="w"><h1>대시보드</h1><p>${n ? `전체의 ${Math.round(n / DAYS.length * 100)}%를 끝냈습니다.` : '1일차를 끝내면 여기에 진도가 쌓입니다.'}</p>${bar(current())}</div></header>
-  <main class="w pad"><h2>내 진척도</h2><div class="plan">${nums.map(x => `<div><b>${x[0]}</b>${x[1]}</div>`).join('')}</div>
+  <main class="w pad"><div class="lab row" style="margin-top:0;justify-content:space-between"><div><b>${n === DAYS.length ? '30일 과정을 모두 끝냈습니다' : `다음 학습: ${current()}일차`}</b><br>${esc(DAYS[current() - 1].t)}</div><a class="btn main" href="#today">${n === DAYS.length ? '다시 보기' : '학습하러 가기'}</a></div><h2>내 진척도</h2><div class="plan">${nums.map(x => `<div><b>${x[0]}</b>${x[1]}</div>`).join('')}</div>
   <div class="ppl">${STAGES.map((s, i) => { const all = DAYS.map((d, j) => d.s === i ? j + 1 : 0).filter(Boolean), c = all.filter(j => S.done[j]).length; return `<div class="pp"><span>${esc(s[0])}</span><i><u style="width:${c / all.length * 100}%"></u></i><span>${c} / ${all.length}</span></div>`; }).join('')}</div>
   <div id="acct" aria-live="polite"></div></main>`;
   if (Cloud.C.on && Cloud.C.phase === 'idle') Cloud.load();
@@ -297,7 +297,7 @@ addEventListener('storage', e => { if (e.key === KEY && e.newValue) { S = mergeS
 
 function route(top = true) {
   const h = location.hash.slice(1), m = h.match(/^day-(\d+)$/), n = m && Math.min(DAYS.length, Math.max(1, +m[1]));
-  const v = m ? (n === current() ? 'today' : 'course') : ['course', 'dashboard', 'terms', 'library', 'models'].includes(h) ? h : 'today';
+  const v = m ? (n === current() ? 'today' : 'course') : ['today', 'course', 'terms', 'library', 'models'].includes(h) ? h : 'dashboard';
   if (m) day(n); else ({course, dashboard, terms, library, models, today: () => day(current(), true)})[v]();
   document.querySelectorAll('nav a').forEach(a => a.hash === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   const on = $('nav [aria-current]'); on.parentElement.scrollLeft = on.offsetLeft - 60;

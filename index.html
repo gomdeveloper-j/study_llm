@@ -25,7 +25,7 @@ h2{font-size:25px;line-height:1.3;margin:0 0 12px}h3{font-size:18px;margin:0 0 6
 .bar{display:flex;gap:3px;margin-top:26px}
 .bar a{flex:1;height:26px;background:#ffffff38;border-radius:2px}
 .bar a.done{background:#fff}.bar a.cur{outline:3px solid #ffb3aa;outline-offset:1px}
-.plan{display:flex;flex-wrap:wrap;gap:1px;background:var(--line);border:1px solid var(--line);margin:28px 0 8px}
+.plan div{flex:1 1 130px;background:var(--bg);padding:12px 14px}.plan{display:flex;flex-wrap:wrap;gap:1px;background:var(--line);border:1px solid var(--line);margin:28px 0 8px}
 .plan a{flex:1 1 130px;background:var(--bg);padding:12px 14px;text-decoration:none;color:var(--ink)}
 .plan b{display:block;font-size:22px}.plan .ok{background:var(--panel)}
 section.step{padding:32px 0;border-bottom:1px solid var(--line)}
@@ -58,37 +58,60 @@ input[type=search]{flex:1 1 260px}
 .terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:0 36px}
 .term{padding:16px 0;border-top:1px solid var(--line)}.term p{margin:4px 0;font-size:16px}
 .term .why{color:var(--soft)}.en{font-weight:400;color:var(--soft);font-size:15px}
+.ppl{margin:14px 0 24px}.pp{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr) 64px;gap:4px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.pp i{height:14px;background:var(--panel);display:block}.pp u{display:block;height:100%;background:var(--link)}.pp span:last-of-type{text-align:right;font-variant-numeric:tabular-nums}.pp small{grid-column:1/-1;color:var(--soft);font-size:15px}
+#acct{padding-top:20px}#acct form{margin:10px 0}#acct form .row{margin:8px 0}#acct .chk{white-space:normal;display:flex}.wait,.adm{padding:8px 0}.wait{border-top:1px solid var(--line)}#acct small{color:var(--soft)}
+input[type=text]{min-height:48px;padding:8px 14px;border:1px solid var(--line);border-radius:4px;background:var(--bg);font-size:17px;flex:0 1 280px}button:disabled{opacity:.5}
 .seg{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.seg [aria-pressed=true]{background:var(--field);color:#fff;border-color:var(--field)}
 .mdl{display:grid;grid-template-columns:230px minmax(0,1fr);gap:6px 28px;padding:18px 0;border-top:1px solid var(--line)}
 .mdl p{margin:0}.mdl .rv{font-size:18px;font-weight:600;line-height:1.55}.mdl small{color:var(--soft);font-size:15px;display:block}
 .trend{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:0 32px;margin-bottom:40px}.trend div{padding:14px 0;border-top:1px solid var(--line)}.trend p{margin:0 0 4px;font-size:16px}
 @media(max-width:640px){.mdl{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:560px){.terms{grid-template-columns:minmax(0,1fr)}.lab label{grid-template-columns:minmax(0,1fr) 84px}.lab label input{grid-column:1/-1;grid-row:2}.bar{gap:2px}}
+@media(max-width:560px){.pp{grid-template-columns:minmax(0,120px) minmax(0,1fr) 58px}.terms{grid-template-columns:minmax(0,1fr)}.lab label{grid-template-columns:minmax(0,1fr) 84px}.lab label input{grid-column:1/-1;grid-row:2}.bar{gap:2px}}
 @media print{nav,.btn{display:none}}
 </style>
 </head>
 <body>
-<nav aria-label="주 메뉴"><div class="w"><a href="#today">오늘</a><a href="#course">전체 과정</a><a href="#terms">용어 백과</a><a href="#library">논문과 자료</a><a href="#models">모델 동향</a></div></nav>
+<nav aria-label="주 메뉴"><div class="w"><a href="#today">오늘</a><a href="#course">전체 과정</a><a href="#dashboard">대시보드</a><a href="#terms">용어 백과</a><a href="#library">논문과 자료</a><a href="#models">모델 동향</a></div></nav>
 <div id="app"></div>
 <footer class="w">
 <h2>이 자료에 대하여</h2>
 <p>LLM을 처음 맡은 안드로이드 개발자를 위한 개인 학습 자료입니다. 본문, 용어 설명, 모델 한줄평은 AI(Claude)의 도움을 받아 작성했습니다. 틀린 내용이 있을 수 있으니 중요한 결정 전에는 연결된 공식 문서를 확인하세요.</p>
 <p>실습은 맥을 기준으로 썼습니다. 파이썬 예제 대부분은 모의 서버로 실행만 확인했고, 실제 모델의 답변, 안드로이드 기기 실습, Kotlin 코드, LoRA 학습은 검증하지 않았습니다. 모델 정보와 가격은 2026년 12월 29일 기준입니다.</p>
 <p>24일차 빌드 명령은 <a href="https://github.com/ggml-org/llama.cpp/blob/master/docs/android.md" target="_blank" rel="noopener">llama.cpp 문서</a>를, 25일차 코드는 <a href="https://developers.google.com/edge/litert-lm/android" target="_blank" rel="noopener">LiteRT-LM 문서</a>를 바탕으로 했습니다. 연결된 영상, 글, 논문과 제품명의 권리는 각 소유자에게 있으며, 이 자료는 해당 회사들과 관련이 없습니다.</p>
-<p>진도와 메모는 이 브라우저에만 저장되며 작성자에게 전송되지 않습니다.</p>
+<p>로그인하지 않으면 진도와 메모는 이 브라우저에만 저장됩니다. 로그인해 참여하면 기록이 Google Firebase에 저장되고, 승인된 참여자에게 별명, 완료한 일차, 최근 학습일이 보입니다. 대시보드에서 언제든 삭제할 수 있습니다.</p>
 </footer>
 <script src="terms.js"></script>
 <script src="days.js"></script>
 <script src="models.js"></script>
+<script src="state.js"></script>
+<script src="firebase-config.js"></script>
+<script src="sync.js"></script>
 <script>
 {
 const $ = s => document.querySelector(s), app = $('#app');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const KEY = 'llm30';
+const BASE = 'llm30'; let KEY = BASE;
 const local = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-'); };
-let S = {ck: {}, done: {}, memo: {}}, saveOk = true;
-try { S = {...S, ...JSON.parse(localStorage.getItem(KEY) || '{}')}; } catch { saveOk = false; }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { saveOk = false; } };
+let saveOk = true;
+const read = k => { try { return cleanState(JSON.parse(localStorage.getItem(k) || '{}')); } catch { return emptyState(); } };
+const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); saveOk = true; } catch { saveOk = false; } };
+let S = read(KEY); write(KEY, S);
+const save = (...keys) => { keys.forEach(k => S.t[k] = Date.now()); write(KEY, S); if (keys.length) Cloud.touched(); };
+// sync.js가 화면과 기록을 다루는 통로
+window.App = {
+  state: () => S,
+  useAccount(uid) { const k = uid ? `${BASE}:${uid}` : BASE; if (k !== KEY) { KEY = k; S = read(k); redraw(); } },
+  absorb(o) { const m = mergeState(S, o); if (JSON.stringify(m) !== JSON.stringify(cleanState(S))) { S = m; write(KEY, S); redraw(); } },
+  localLeft: () => KEY !== BASE && hasRecord(read(BASE)),
+  bringLocal() { S = mergeState(S, {...read(BASE), sm: S.sm}); write(KEY, S); if (saveOk) localStorage.removeItem(BASE); redraw(); },
+  setMemoSync(v) { S.sm = v; save('sm'); },
+  forget(uid) { try { localStorage.removeItem(`${BASE}:${uid}`); } catch {} },
+  keepAsLocal(uid) { write(BASE, mergeState(mergeState(read(BASE), read(`${BASE}:${uid}`)), S)); if (saveOk) App.forget(uid); },
+  accountChanged() { if (location.hash === '#dashboard') drawAccount(); }
+};
+// 메모를 쓰는 중에는 화면을 다시 그리지 않는다
+function redraw() { if (document.activeElement?.id !== 'memo') route(false); }
 const T = Object.fromEntries(TERMS.map(t => [t[0], t]));
 const termDays = {}; DAYS.forEach((d, i) => d.k.forEach(k => (termDays[k] ??= []).push(i + 1)));
 const current = () => { const i = DAYS.findIndex((_, i) => !S.done[i + 1]); return i < 0 ? DAYS.length : i + 1; };
@@ -160,7 +183,7 @@ function course() {
   const c = Object.keys(S.done).length;
   app.innerHTML = `<header><div class="w"><h1>하루 2시간, 30일 과정</h1><p>${c ? `${c}일을 끝냈고 ${DAYS.length - c}일 남았습니다.` : '이론에서 시작해 온디바이스와 서버 운영까지 갑니다.'} 순서는 권장일 뿐 잠겨 있지 않습니다.</p>${bar(current())}</div></header>
   <main class="w pad">${STAGES.map((s, i) => `<h2>${esc(s[0])}</h2><p class="note">${esc(s[1])}</p><ul class="days">${DAYS.map((d, j) => d.s === i ? `<li><a href="#day-${j + 1}"><span class="n">${j + 1}</span><span>${esc(d.t)}</span><span aria-label="${S.done[j + 1] ? '완료' : ''}">${S.done[j + 1] ? '✓' : ''}</span></a></li>` : '').join('')}</ul>`).join('')}
-  <h2>진도와 메모 백업</h2><p class="txt">진도는 이 브라우저에만 저장됩니다. 브라우저를 바꾸거나 기록을 지우기 전에 파일로 받아두세요.</p>
+  <h2>진도와 메모 백업</h2><p class="txt">로그인하지 않으면 진도는 이 브라우저에만 저장됩니다. 브라우저를 바꾸거나 기록을 지우기 전에 파일로 받아두세요.</p>
   <div class="row"><button class="btn" id="export">백업 파일 받기</button><label class="btn" for="import">백업 불러오기</label><input id="import" type="file" accept=".json" style="width:1px;height:1px;opacity:0"></div><p id="msg" class="note" role="status"></p></main>`;
 }
 
@@ -205,10 +228,77 @@ function drawModels() {
   $('#ml').innerHTML = Object.entries(KINDS).map(([k, v]) => { const g = hit.filter(m => m.kind === k); return g.length ? `<h3 style="margin-top:28px;font-size:21px">${v[0]}</h3><p class="note" style="margin:0 0 10px">${v[1]}</p>` + g.map(m => `<article class="mdl"><div><small>${esc(m.maker)}</small><b>${link(m.url, m.name)}</b>${m.date ? `<small>${esc(m.date.replaceAll('-', '.'))}</small>` : ''}</div><div><p class="rv">${esc(m.review)}</p><small>${esc(m.spec)}${m.price ? ' · ' + esc(m.price) : ''}</small></div></article>`).join('') : ''; }).join('');
 }
 
+function dashboard() {
+  const n = Object.keys(S.done).length, sum = summary(S), ago = new Date(); ago.setDate(ago.getDate() - 6);
+  const from = [ago.getFullYear(), ago.getMonth() + 1, ago.getDate()].map(x => String(x).padStart(2, '0')).join('-');
+  const nums = [[`${n} / ${DAYS.length}`, '완료한 날'], [`${streak(S, local())}일`, '연속 학습'], [`${Object.values(S.done).filter(d => d >= from).length}일치`, '최근 7일에 끝낸 분량'], [sum.last ? sum.last.replaceAll('-', '.') : '아직 없음', '최근 학습일']];
+  app.innerHTML = `<header><div class="w"><h1>대시보드</h1><p>${n ? `전체의 ${Math.round(n / DAYS.length * 100)}%를 끝냈습니다.` : '1일차를 끝내면 여기에 진도가 쌓입니다.'}</p>${bar(current())}</div></header>
+  <main class="w pad"><h2>내 진척도</h2><div class="plan">${nums.map(x => `<div><b>${x[0]}</b>${x[1]}</div>`).join('')}</div>
+  <div class="ppl">${STAGES.map((s, i) => { const all = DAYS.map((d, j) => d.s === i ? j + 1 : 0).filter(Boolean), c = all.filter(j => S.done[j]).length; return `<div class="pp"><span>${esc(s[0])}</span><i><u style="width:${c / all.length * 100}%"></u></i><span>${c} / ${all.length}</span></div>`; }).join('')}</div>
+  <div id="acct" aria-live="polite"></div></main>`;
+  if (Cloud.C.on && Cloud.C.phase === 'idle') Cloud.load();
+  drawAccount();
+}
+const nickInput = v => `<label for="nick">별명 <small>(1~20자, 참여자에게 보입니다. 실명은 피하세요)</small></label><div class="row"><input id="nick" type="text" maxlength="20" autocomplete="off" value="${esc(v)}">`;
+let sure = '';
+function drawAccount() {
+  const box = $('#acct'), C = Cloud.C; if (!box) return;
+  const typed = $('#nick')?.value, focus = document.activeElement?.id, bringOn = $('#bring')?.checked, smOn = $('#sm-new')?.checked;
+  const note = C.note ? `<p class="lab" role="alert">${esc(C.note)}</p>` : '';
+  const person = p => { const days = Array.isArray(p.days) ? p.days.length : 0; return `<div class="pp"><span>${esc(p.nick)}${p.uid === C.user.uid ? ' (나)' : ''}</span><i><u style="width:${days / DAYS.length * 100}%"></u></i><span>${days} / ${DAYS.length}</span><small>${p.last ? '최근 ' + esc(p.last.replaceAll('-', '.')) : '아직 시작 전'}</small></div>`; };
+  const danger = (id, label, q, attr = '') => sure === id ? `<b>${q}</b><button class="btn main" data-do="${id}" ${attr}>네, ${label}</button><button class="btn" data-do="cancel">취소</button>` : `<button class="btn" data-sure="${id}">${label}</button>`;
+  const h = {
+    off: () => '<h2>함께 학습하기</h2><p class="txt">로그인 기능은 아직 준비 중입니다. 지금은 진도가 이 브라우저에만 저장됩니다.</p>',
+    idle: () => '', loading: () => '<h2>함께 학습하기</h2><p class="note">불러오는 중입니다.</p>',
+    error: () => `<h2>함께 학습하기</h2>${note}<button class="btn" data-do="retry">다시 시도</button>`,
+    out: () => `<h2>함께 학습하기</h2><p class="txt">로그인하면 여러 기기에서 진도를 이어 가고, 승인된 참여자끼리 진척도를 볼 수 있습니다. 로그인하지 않아도 학습은 그대로 할 수 있습니다.</p>${note}<button class="btn main" data-do="login">Google로 로그인</button>`,
+    new: () => `<h2>참여 등록</h2>${note}<form id="join" class="txt">${nickInput(typed ?? '')}</div>
+      ${hasRecord(read(BASE)) ? `<label class="chk"><input type="checkbox" id="bring" ${bringOn === false ? '' : 'checked'}>이 브라우저의 기존 기록 가져오기</label>` : ''}
+      <label class="chk"><input type="checkbox" id="sm-new" ${smOn ? 'checked' : ''}>메모도 서버에 저장하기</label>
+      <h3>저장되는 정보</h3><ul><li><b>승인된 참여자에게 보임:</b> 별명, 완료한 일차, 최근 학습일</li><li><b>참여자에게 보이지 않음:</b> 단계별 체크, 날짜별 기록, 메모(켰을 때만 저장)</li><li><b>관리자:</b> 운영자는 Firebase 관리 화면에서 구글 계정 이메일과 서버에 저장된 기록을 볼 수 있습니다. 메모 저장은 이 점을 확인하고 켜세요.</li></ul>
+      <p>기록은 Google Firebase에 보관되고, 언제든 계정과 함께 삭제할 수 있습니다.</p>
+      <div class="row"><button class="btn main">동의하고 등록 신청</button><button type="button" class="btn" data-do="logout">로그아웃</button></div></form>
+      <div class="row">${danger('remove', '계정과 서버 기록 삭제', '되돌릴 수 없습니다. 삭제할까요?')}</div>`,
+    in: () => {
+      const m = C.member;
+      return `${note}${App.localLeft() ? '<div class="lab"><p style="margin-top:0">로그인 전에 이 브라우저에 남긴 기록이 있습니다.</p><button class="btn" data-do="bring">내 계정에 합치기</button></div>' : ''}
+      ${C.admin && C.waiting.length ? `<h2>승인 대기 ${C.waiting.length}명</h2>${C.waiting.map(p => `<div class="row wait"><b>${esc(p.nick)}</b><small>ID ${esc(p.uid)}</small><button class="btn main" data-do="approve" data-uid="${esc(p.uid)}">승인</button>${danger('reject-' + p.uid, '거절', '신청을 지울까요?')}</div>`).join('')}` : ''}
+      <h2>참여자 진척도</h2>${m.approved || C.admin ? `<p class="note">최근에 학습한 순서입니다.</p><div class="ppl">${(C.people || []).map(p => person(p) + (C.admin && p.uid !== C.user.uid ? `<div class="row adm">${danger('revoke-' + p.uid, '승인 취소', esc(p.nick) + '님의 승인을 취소할까요?')}</div>` : '')).join('') || '<p>아직 승인된 참여자가 없습니다.</p>'}</div>` : ''}
+      ${m.approved ? '' : `<p class="txt">관리자의 승인을 기다리고 있습니다. 승인되면 참여자 진척도가 보이고, 그 전에도 내 기록은 저장됩니다.</p><p class="note">내 사용자 ID: <code>${esc(C.user.uid)}</code></p>`}
+      <button class="btn" data-do="refresh">새로고침</button>
+      <h2 style="margin-top:40px">내 계정</h2><p class="note">${C.saved ? `마지막 동기화 ${esc(C.saved)}` : '동기화 전입니다.'}</p>
+      <form id="rename">${nickInput(typed ?? m.nick)}<button class="btn">별명 바꾸기</button></div></form>
+      <label class="chk"><input type="checkbox" id="sm" ${S.sm ? 'checked' : ''}>메모도 서버에 저장하기</label><p class="note">끄면 서버의 메모를 지우고 이 브라우저에만 남깁니다. 이때는 로그아웃해도 메모가 이 브라우저에 남으니 공용 컴퓨터에서는 주의하세요. 켜면 운영자가 Firebase 관리 화면에서 볼 수 있습니다.</p>
+      <div class="row"><button class="btn" data-do="logout">로그아웃</button>${danger('remove', '계정과 서버 기록 삭제', '되돌릴 수 없습니다. 삭제할까요?')}</div>`;
+    }
+  }[C.phase]();
+  box.innerHTML = h;
+  if (focus && box.querySelector('#' + CSS.escape(focus))) $('#' + CSS.escape(focus)).focus();
+}
+app.addEventListener('click', async e => {
+  const b = e.target.closest('[data-do],[data-sure]'); if (!b) return;
+  if (b.dataset.sure) { sure = b.dataset.sure; return drawAccount(); }
+  const [k, ...rest] = b.dataset.do.split('-'), uid = b.dataset.uid || rest.join('-');
+  sure = ''; b.disabled = true;
+  await ({cancel: () => {}, retry: () => Cloud.load(), login: Cloud.login, logout: Cloud.logout, bring: Cloud.bring, refresh: Cloud.refresh, remove: Cloud.remove,
+    approve: () => Cloud.approve(uid, true), revoke: () => Cloud.approve(uid, false), reject: () => Cloud.reject(uid)})[k]();
+  drawAccount();
+});
+app.addEventListener('submit', async e => {
+  e.preventDefault(); const nick = $('#nick').value.trim();
+  if (!nick) { $('#nick').focus(); return; }
+  e.submitter && (e.submitter.disabled = true);
+  if (e.target.id === 'join') await Cloud.register(nick, !!$('#bring')?.checked, $('#sm-new').checked);
+  if (e.target.id === 'rename') await Cloud.rename(nick);
+  drawAccount();
+});
+app.addEventListener('change', e => { if (e.target.id === 'sm') Cloud.memoSync(e.target.checked); });
+addEventListener('storage', e => { if (e.key === KEY && e.newValue) { S = mergeState(S, read(KEY)); redraw(); } });
+
 function route(top = true) {
   const h = location.hash.slice(1), m = h.match(/^day-(\d+)$/), n = m && Math.min(DAYS.length, Math.max(1, +m[1]));
-  const v = m ? (n === current() ? 'today' : 'course') : ['course', 'terms', 'library', 'models'].includes(h) ? h : 'today';
-  if (m) day(n); else ({course, terms, library, models, today: () => day(current(), true)})[v]();
+  const v = m ? (n === current() ? 'today' : 'course') : ['course', 'dashboard', 'terms', 'library', 'models'].includes(h) ? h : 'today';
+  if (m) day(n); else ({course, dashboard, terms, library, models, today: () => day(current(), true)})[v]();
   document.querySelectorAll('nav a').forEach(a => a.hash === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   const on = $('nav [aria-current]'); on.parentElement.scrollLeft = on.offsetLeft - 60;
   if (top) scrollTo(0, 0);
@@ -221,26 +311,29 @@ app.addEventListener('click', async e => {
   if (t.dataset.go) { e.preventDefault(); $('#' + t.dataset.go).scrollIntoView(); }
   if ('mk' in t.dataset) { mk = t.dataset.mk; document.querySelectorAll('[data-mk]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mk === mk)); drawModels(); }
   if (t.id === 'copy') { try { await navigator.clipboard.writeText(DAYS[shown - 1].h[3]); t.textContent = '복사됨'; } catch { t.textContent = '직접 선택해 주세요'; } }
-  if (t.id === 'finish') { const n = shown; S.done[n] = local(); save(); location.hash === '#course' ? route() : location.hash = 'course'; }
-  if (t.id === 'undo') { delete S.done[shown]; save(); route(false); }
+  if (t.id === 'finish') { const n = shown; S.done[n] = local(); save('d' + n); location.hash === '#course' ? route() : location.hash = 'course'; }
+  if (t.id === 'undo') { delete S.done[shown]; save('d' + shown); route(false); }
   if (t.id === 'rand') drawTerms(TERMS[Math.floor(Math.random() * TERMS.length)]);
   if (t.id === 'export') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], {type: 'application/json'})); a.download = `llm-study-${local()}.json`; a.click(); }
 });
 app.addEventListener('input', e => {
-  if (e.target.id === 'memo') { S.memo[shown] = e.target.value; save(); }
+  if (e.target.id === 'memo') { S.memo[shown] = e.target.value; save('m' + shown); }
   if (e.target.id === 'tq') { tq = e.target.value; drawTerms(); }
   if (e.target.id === 'mq') { mq = e.target.value; drawModels(); }
   if (e.target.id === 'tc') { tc = e.target.value; drawTerms(); }
 });
 app.addEventListener('change', async e => {
   const k = e.target.dataset.ck;
-  if (k) { S.ck[k] = e.target.checked; save(); const p = $(`[data-go="s-${k.split('-')[1]}"]`); p.classList.toggle('ok', e.target.checked); p.lastChild.textContent = p.lastChild.textContent.replace(' · 완료', '') + (e.target.checked ? ' · 완료' : ''); }
+  if (k) { S.ck[k] = e.target.checked; save('c' + k); const p = $(`[data-go="s-${k.split('-')[1]}"]`); p.classList.toggle('ok', e.target.checked); p.lastChild.textContent = p.lastChild.textContent.replace(' · 완료', '') + (e.target.checked ? ' · 완료' : ''); }
   if (e.target.id === 'import' && e.target.files[0]) {
-    try { const o = JSON.parse(await e.target.files[0].text()); if (!o || typeof o.done !== 'object' || !o.done) throw 0; S = {ck: {}, done: {}, memo: {}, ...o}; save(); route(); $('#msg').textContent = '백업을 불러왔습니다.'; }
+    try { const o = JSON.parse(await e.target.files[0].text()); if (!o || typeof o.done !== 'object' || !o.done) throw 0; const old = S, now = Date.now(); S = {...cleanState(o), sm: old.sm};
+      for (const [f, p] of [['done', 'd'], ['ck', 'c'], ['memo', 'm']]) for (const id of new Set([...Object.keys(old[f]), ...Object.keys(S[f])])) S.t[p + id] = now;
+      save('sm'); route(); $('#msg').textContent = '백업을 불러왔습니다.'; }
     catch { $('#msg').textContent = '이 과정의 백업 파일이 아닙니다. 기존 진도는 그대로입니다.'; }
   }
 });
 route();
+Cloud.start();
 }
 </script>
 </body>

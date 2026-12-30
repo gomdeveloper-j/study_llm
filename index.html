@@ -121,6 +121,8 @@ const qa = (q, seen) => `<details><summary>${en(esc(q[0]), seen)}</summary><p>${
 const bar = n => `<div class="bar" aria-label="30일 진도">${DAYS.map((d, i) => `<a href="#day-${i + 1}" class="${S.done[i + 1] ? 'done' : ''} ${i + 1 === n ? 'cur' : ''}" title="${i + 1}일차 ${esc(d.t)}" aria-label="${i + 1}일차${S.done[i + 1] ? ' 완료' : ''}"></a>`).join('')}</div>`;
 const step = (n, id, title, min, html) => `<section class="step" id="s-${id}"><div class="top"><h2>${title} <span class="min">${min}분</span></h2><label class="chk"><input type="checkbox" id="c-${n}-${id}" data-ck="${n}-${id}" ${S.ck[n + '-' + id] ? 'checked' : ''}>끝냈어요</label></div>${html}</section>`;
 const termHtml = (t, i, a, seen = new Set([t[1]])) => `<article class="term"><h3>${esc(t[1])}${enTag(t)}</h3><p>${en(esc(t[4]), seen)}</p><p class="why">실무에서는: ${en(esc(t[5]), seen)}</p>${termDays[t[0]] ? `<p>${termDays[t[0]].map(n => `<a href="#day-${n}">${n}일차</a>`).join(' · ')}</p>` : ''}</article>`;
+const termQa = k => { const seen = new Set([T[k][1]]); return `<details><summary>${esc(T[k][1])}${enTag(T[k])}</summary><p>${en(esc(T[k][4]), seen)}</p><p>실무에서는: ${en(esc(T[k][5]), seen)}</p></details>`; };
+const extraList = l => `<ul class="days">${l.map(x => `<li><a href="#extra-${EXTRAS.indexOf(x) + 1}"><span class="n">+</span><span>${en(esc(x.t))}</span><span></span></a></li>`).join('')}</ul>`;
 
 const LABS = {
   sampling: `<div class="lab"><h3>샘플링 실험판</h3><p class="note">“오늘 날씨가 정말 ___” 다음 토큰의 가상 점수입니다.</p>
@@ -171,13 +173,27 @@ function day(n, isToday) {
   <main class="w">${rested ? `<p class="lab">오늘 분량은 끝났습니다. 아래는 다음 차례인 ${n}일차입니다. 쉬었다가 내일 해도 됩니다.</p>` : ''}
   <div class="plan">${parts.map(p => `<a href="#s-${p[0]}" data-go="s-${p[0]}" class="${S.ck[n + '-' + p[0]] ? 'ok' : ''}"><b>${p[2]}분</b>${p[1]}${S.ck[n + '-' + p[0]] ? ' · 완료' : ''}</a>`).join('')}</div>
   ${step(n, 'review', parts[0][1], 10, review)}
-  ${step(n, 'idea', '개념', 20, `<div class="txt">${d.c.map(c => `<p>${en(c, sIdea)}</p>`).join('')}</div>${d.lab ? en(LABS[d.lab], sIdea) : ''}<h3>오늘의 용어</h3>${d.k.map(k => { const seen = new Set([T[k][1]]); return `<details><summary>${esc(T[k][1])}${enTag(T[k])}</summary><p>${en(esc(T[k][4]), seen)}</p><p>실무에서는: ${en(esc(T[k][5]), seen)}</p></details>`; }).join('')}`)}
+  ${step(n, 'idea', '개념', 20, `<div class="txt">${d.c.map(c => `<p>${en(c, sIdea)}</p>`).join('')}</div>${d.lab ? en(LABS[d.lab], sIdea) : ''}<h3>오늘의 용어</h3>${d.k.map(termQa).join('')}`)}
   ${step(n, 'src', '자료', mt, `<ul class="res">${d.m.map(m => `<li><b>${m[0]}분</b><div>${link(m[2], m[1])}<small>${esc(m[3])}</small></div></li>`).join('')}</ul>`)}
   ${step(n, 'lab', '실습: ' + en(esc(h[1]), sLab), h[0], `<ol class="txt">${h[2].map(x => `<li>${en(esc(x), sLab)}</li>`).join('')}</ol>${h[3] ? `<div class="cp"><button class="btn" id="copy">복사</button><pre><code>${esc(h[3])}</code></pre></div>` : ''}${h[4] ? `<p>${link(h[4], '실습 관련 페이지 열기')}</p>` : ''}`)}
   ${step(n, 'quiz', '퀴즈와 메모', 10, `${d.q.map(q => qa(q, sQuiz)).join('')}<h3 style="margin-top:20px"><label for="memo">오늘 배운 것을 세 문장으로</label></h3><textarea id="memo" placeholder="동료에게 설명하듯 쓰세요. 막힌 부분도 적어두면 좋습니다.">${esc(S.memo[n] || '')}</textarea>`)}
+  ${EXTRAS.some(x => x.after === n) ? `<h2 style="margin-top:36px">더 읽어보기</h2>${extraList(EXTRAS.filter(x => x.after === n))}` : ''}
   <div class="row" style="padding-top:28px">${S.done[n] ? `<b>${S.done[n]} 완료</b><button class="btn" id="undo">완료 취소</button>` : `<button class="btn main" id="finish">${n}일차 완료</button>`}
   ${n > 1 ? `<a class="btn" href="#day-${n - 1}">이전</a>` : ''}${n < DAYS.length ? `<a class="btn" href="#day-${n + 1}">다음</a>` : ''}</div>
   ${saveOk ? '' : '<p class="note">이 브라우저에서는 진도가 저장되지 않습니다. 다른 브라우저로 열어주세요.</p>'}</main>`;
+  if (d.lab) { lab(d.lab); $('.lab label').parentElement.addEventListener('input', () => lab(d.lab)); }
+}
+
+// 보충 챕터. 진도에는 넣지 않는다
+function extra(n) {
+  const d = EXTRAS[n - 1], sHead = new Set(), sIdea = new Set(), sLab = new Set(), sQuiz = new Set();
+  app.innerHTML = `<header><div class="w"><p>보충 챕터 · ${d.after}일차 뒤에 읽기를 권장</p><h1>${en(esc(d.t), sHead)}</h1><p>${en(esc(d.g), sHead)}</p></div></header>
+  <main class="w pad"><p class="note">${link(d.src[1], d.src[0])}을 읽고 요점을 다시 풀어 쓴 글입니다. 비유와 예시 숫자, 보충 설명은 따로 넣었습니다.</p>
+  <h2>개념</h2><div class="txt">${d.c.map(c => `<p>${en(c, sIdea)}</p>`).join('')}</div>${d.lab ? en(LABS[d.lab], sIdea) : ''}
+  <h2>직접 확인하기</h2><ol class="txt">${d.h.map(x => `<li>${en(esc(x), sLab)}</li>`).join('')}</ol>
+  <h2>관련 용어</h2>${d.k.map(termQa).join('')}
+  <h2 style="margin-top:36px">퀴즈</h2>${d.q.map(q => qa(q, sQuiz)).join('')}
+  <div class="row" style="padding-top:28px"><a class="btn main" href="#day-${d.after}">${d.after}일차로 가기</a><a class="btn" href="#course">전체 과정</a></div></main>`;
   if (d.lab) { lab(d.lab); $('.lab label').parentElement.addEventListener('input', () => lab(d.lab)); }
 }
 
@@ -185,6 +201,7 @@ function course() {
   const c = Object.keys(S.done).length;
   app.innerHTML = `<header><div class="w"><h1>하루 2시간, 30일 과정</h1><p>${c ? `${c}일을 끝냈고 ${DAYS.length - c}일 남았습니다.` : '이론에서 시작해 온디바이스와 서버 운영까지 갑니다.'} 순서는 권장일 뿐 잠겨 있지 않습니다.</p>${bar(current())}</div></header>
   <main class="w pad">${STAGES.map((s, i) => `<h2>${en(esc(s[0]))}</h2><p class="note">${en(esc(s[1]))}</p><ul class="days">${DAYS.map((d, j) => d.s === i ? `<li><a href="#day-${j + 1}"><span class="n">${j + 1}</span><span>${en(esc(d.t))}</span><span aria-label="${S.done[j + 1] ? '완료' : ''}">${S.done[j + 1] ? '✓' : ''}</span></a></li>` : '').join('')}</ul>`).join('')}
+  <h2>보충 챕터</h2><p class="note">30일 진도에는 포함되지 않습니다. 필요할 때 읽으세요.</p>${extraList(EXTRAS)}
   <h2>진도와 메모 백업</h2><p class="txt">로그인하지 않으면 진도는 이 브라우저에만 저장됩니다. 브라우저를 바꾸거나 기록을 지우기 전에 파일로 받아두세요.</p>
   <div class="row"><button class="btn" id="export">백업 파일 받기</button><label class="btn" for="import">백업 불러오기</label><input id="import" type="file" accept=".json" style="width:1px;height:1px;opacity:0"></div><p id="msg" class="note" role="status"></p></main>`;
 }
@@ -300,8 +317,9 @@ addEventListener('storage', e => { if (e.key === KEY && e.newValue) { S = mergeS
 
 function route(top = true) {
   const h = location.hash.slice(1), m = h.match(/^day-(\d+)$/), n = m && Math.min(DAYS.length, Math.max(1, +m[1]));
-  const v = m ? (n === current() ? 'today' : 'course') : ['today', 'course', 'terms', 'library', 'models'].includes(h) ? h : 'dashboard';
-  if (m) day(n); else ({course, dashboard, terms, library, models, today: () => day(current(), true)})[v]();
+  const x = h.match(/^extra-(\d+)$/), xn = x && EXTRAS[x[1] - 1] ? +x[1] : 0;
+  const v = xn ? 'course' : m ? (n === current() ? 'today' : 'course') : ['today', 'course', 'terms', 'library', 'models'].includes(h) ? h : 'dashboard';
+  if (xn) extra(xn); else if (m) day(n); else ({course, dashboard, terms, library, models, today: () => day(current(), true)})[v]();
   document.querySelectorAll('nav a').forEach(a => a.hash === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   const on = $('nav [aria-current]'); on.parentElement.scrollLeft = on.offsetLeft - 60;
   if (top) scrollTo(0, 0);

@@ -100,7 +100,15 @@ KV 캐시|KV cache
 텐서 병렬|tensor parallelism
 콜드 스타트|cold start
 폴백|fallback
-어댑터|adapter`.split('\n').map(l => l.split('|'));
+어댑터|adapter
+디코딩|decoding
+토큰화|tokenization
+디토큰화|detokenization
+행렬 곱|matrix multiplication
+행렬 곱셈|matrix multiplication
+병목|bottleneck
+가속기|accelerator
+텐서 코어|tensor core`.split('\n').map(l => l.split('|'));
 const EN_MAP = Object.fromEntries(EN);
 TERMS.forEach(t => { t[2] = EN_MAP[t[1]] || t[2]; }); // 백과 제목도 같은 표기를 쓴다
 const enTag = t => t[1] === t[2] ? '' : `<span class="en">(${t[2]})</span>`;

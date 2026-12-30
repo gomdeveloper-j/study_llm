@@ -82,6 +82,7 @@ input[type=text]{min-height:48px;padding:8px 14px;border:1px solid var(--line);b
 <p>로그인하지 않으면 진도와 메모는 이 브라우저에만 저장됩니다. 로그인해 참여하면 기록이 Google Firebase에 저장되고, 승인된 참여자에게 별명, 완료한 일차, 최근 학습일이 보입니다. 대시보드에서 언제든 삭제할 수 있습니다.</p>
 </footer>
 <script src="terms.js"></script>
+<script src="en.js"></script>
 <script src="days.js"></script>
 <script src="models.js"></script>
 <script src="state.js"></script>
@@ -116,10 +117,10 @@ const T = Object.fromEntries(TERMS.map(t => [t[0], t]));
 const termDays = {}; DAYS.forEach((d, i) => d.k.forEach(k => (termDays[k] ??= []).push(i + 1)));
 const current = () => { const i = DAYS.findIndex((_, i) => !S.done[i + 1]); return i < 0 ? DAYS.length : i + 1; };
 const link = (u, t) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`;
-const qa = q => `<details><summary>${esc(q[0])}</summary><p>${esc(q[1])}</p></details>`;
+const qa = (q, seen) => `<details><summary>${en(esc(q[0]), seen)}</summary><p>${en(esc(q[1]), seen)}</p></details>`;
 const bar = n => `<div class="bar" aria-label="30일 진도">${DAYS.map((d, i) => `<a href="#day-${i + 1}" class="${S.done[i + 1] ? 'done' : ''} ${i + 1 === n ? 'cur' : ''}" title="${i + 1}일차 ${esc(d.t)}" aria-label="${i + 1}일차${S.done[i + 1] ? ' 완료' : ''}"></a>`).join('')}</div>`;
 const step = (n, id, title, min, html) => `<section class="step" id="s-${id}"><div class="top"><h2>${title} <span class="min">${min}분</span></h2><label class="chk"><input type="checkbox" id="c-${n}-${id}" data-ck="${n}-${id}" ${S.ck[n + '-' + id] ? 'checked' : ''}>끝냈어요</label></div>${html}</section>`;
-const termHtml = t => `<article class="term"><h3>${esc(t[1])} <span class="en">${esc(t[2])}</span></h3><p>${esc(t[4])}</p><p class="why">실무에서는: ${esc(t[5])}</p>${termDays[t[0]] ? `<p>${termDays[t[0]].map(n => `<a href="#day-${n}">${n}일차</a>`).join(' · ')}</p>` : ''}</article>`;
+const termHtml = (t, i, a, seen = new Set([t[1]])) => `<article class="term"><h3>${esc(t[1])}${enTag(t)}</h3><p>${en(esc(t[4]), seen)}</p><p class="why">실무에서는: ${en(esc(t[5]), seen)}</p>${termDays[t[0]] ? `<p>${termDays[t[0]].map(n => `<a href="#day-${n}">${n}일차</a>`).join(' · ')}</p>` : ''}</article>`;
 
 const LABS = {
   sampling: `<div class="lab"><h3>샘플링 실험판</h3><p class="note">“오늘 날씨가 정말 ___” 다음 토큰의 가상 점수입니다.</p>
@@ -160,19 +161,20 @@ function lab(kind) {
 
 function day(n, isToday) {
   const d = DAYS[n - 1], h = d.h, mt = d.m.reduce((a, m) => a + m[0], 0);
-  const back = [1, 3, 7].map(x => n - x).filter(x => x > 0);
+  const sBack = new Set(), back = [1, 3, 7].map(x => n - x).filter(x => x > 0);
   const review = n === 1 ? '<p class="txt">첫날은 준비 시간입니다. 매일 같은 시간에 두 시간을 비워두고, 메모할 곳을 정하세요. 30일은 연속이 아니어도 됩니다. 주 5일이면 6주입니다.</p>'
-    : `<p class="note">답을 소리 내어 말한 다음 눌러서 확인하세요. 1일, 3일, 7일 전 내용입니다.</p>` + back.map((b, i) => qa([`${b}일차 · ${DAYS[b - 1].q[i][0]}`, DAYS[b - 1].q[i][1]])).join('');
+    : `<p class="note">답을 소리 내어 말한 다음 눌러서 확인하세요. 1일, 3일, 7일 전 내용입니다.</p>` + back.map((b, i) => qa([`${b}일차 · ${DAYS[b - 1].q[i][0]}`, DAYS[b - 1].q[i][1]], sBack)).join('');
+  const sHead = new Set(), sIdea = new Set(), sLab = new Set(), sQuiz = new Set();
   const parts = [['review', n === 1 ? '준비' : '복습', 10], ['idea', '개념', 20], ['src', '자료', mt], ['lab', '실습', h[0]], ['quiz', '퀴즈와 메모', 10]];
   const rested = isToday && Object.values(S.done).includes(local());
-  app.innerHTML = `<header><div class="w"><p>${n}일차 · ${esc(STAGES[d.s][0])}</p><h1>${esc(d.t)}</h1><p>${esc(d.g)}</p>${bar(n)}</div></header>
+  app.innerHTML = `<header><div class="w"><p>${n}일차 · ${en(esc(STAGES[d.s][0]))}</p><h1>${en(esc(d.t), sHead)}</h1><p>${en(esc(d.g), sHead)}</p>${bar(n)}</div></header>
   <main class="w">${rested ? `<p class="lab">오늘 분량은 끝났습니다. 아래는 다음 차례인 ${n}일차입니다. 쉬었다가 내일 해도 됩니다.</p>` : ''}
   <div class="plan">${parts.map(p => `<a href="#s-${p[0]}" data-go="s-${p[0]}" class="${S.ck[n + '-' + p[0]] ? 'ok' : ''}"><b>${p[2]}분</b>${p[1]}${S.ck[n + '-' + p[0]] ? ' · 완료' : ''}</a>`).join('')}</div>
   ${step(n, 'review', parts[0][1], 10, review)}
-  ${step(n, 'idea', '개념', 20, `<div class="txt">${d.c.map(c => `<p>${c}</p>`).join('')}</div>${d.lab ? LABS[d.lab] : ''}<h3>오늘의 용어</h3>${d.k.map(k => `<details><summary>${esc(T[k][1])} <span class="en">${esc(T[k][2])}</span></summary><p>${esc(T[k][4])}</p><p>실무에서는: ${esc(T[k][5])}</p></details>`).join('')}`)}
+  ${step(n, 'idea', '개념', 20, `<div class="txt">${d.c.map(c => `<p>${en(c, sIdea)}</p>`).join('')}</div>${d.lab ? en(LABS[d.lab], sIdea) : ''}<h3>오늘의 용어</h3>${d.k.map(k => { const seen = new Set([T[k][1]]); return `<details><summary>${esc(T[k][1])}${enTag(T[k])}</summary><p>${en(esc(T[k][4]), seen)}</p><p>실무에서는: ${en(esc(T[k][5]), seen)}</p></details>`; }).join('')}`)}
   ${step(n, 'src', '자료', mt, `<ul class="res">${d.m.map(m => `<li><b>${m[0]}분</b><div>${link(m[2], m[1])}<small>${esc(m[3])}</small></div></li>`).join('')}</ul>`)}
-  ${step(n, 'lab', '실습: ' + esc(h[1]), h[0], `<ol class="txt">${h[2].map(x => `<li>${esc(x)}</li>`).join('')}</ol>${h[3] ? `<div class="cp"><button class="btn" id="copy">복사</button><pre><code>${esc(h[3])}</code></pre></div>` : ''}${h[4] ? `<p>${link(h[4], '실습 관련 페이지 열기')}</p>` : ''}`)}
-  ${step(n, 'quiz', '퀴즈와 메모', 10, `${d.q.map(qa).join('')}<h3 style="margin-top:20px"><label for="memo">오늘 배운 것을 세 문장으로</label></h3><textarea id="memo" placeholder="동료에게 설명하듯 쓰세요. 막힌 부분도 적어두면 좋습니다.">${esc(S.memo[n] || '')}</textarea>`)}
+  ${step(n, 'lab', '실습: ' + en(esc(h[1]), sLab), h[0], `<ol class="txt">${h[2].map(x => `<li>${en(esc(x), sLab)}</li>`).join('')}</ol>${h[3] ? `<div class="cp"><button class="btn" id="copy">복사</button><pre><code>${esc(h[3])}</code></pre></div>` : ''}${h[4] ? `<p>${link(h[4], '실습 관련 페이지 열기')}</p>` : ''}`)}
+  ${step(n, 'quiz', '퀴즈와 메모', 10, `${d.q.map(q => qa(q, sQuiz)).join('')}<h3 style="margin-top:20px"><label for="memo">오늘 배운 것을 세 문장으로</label></h3><textarea id="memo" placeholder="동료에게 설명하듯 쓰세요. 막힌 부분도 적어두면 좋습니다.">${esc(S.memo[n] || '')}</textarea>`)}
   <div class="row" style="padding-top:28px">${S.done[n] ? `<b>${S.done[n]} 완료</b><button class="btn" id="undo">완료 취소</button>` : `<button class="btn main" id="finish">${n}일차 완료</button>`}
   ${n > 1 ? `<a class="btn" href="#day-${n - 1}">이전</a>` : ''}${n < DAYS.length ? `<a class="btn" href="#day-${n + 1}">다음</a>` : ''}</div>
   ${saveOk ? '' : '<p class="note">이 브라우저에서는 진도가 저장되지 않습니다. 다른 브라우저로 열어주세요.</p>'}</main>`;
@@ -182,7 +184,7 @@ function day(n, isToday) {
 function course() {
   const c = Object.keys(S.done).length;
   app.innerHTML = `<header><div class="w"><h1>하루 2시간, 30일 과정</h1><p>${c ? `${c}일을 끝냈고 ${DAYS.length - c}일 남았습니다.` : '이론에서 시작해 온디바이스와 서버 운영까지 갑니다.'} 순서는 권장일 뿐 잠겨 있지 않습니다.</p>${bar(current())}</div></header>
-  <main class="w pad">${STAGES.map((s, i) => `<h2>${esc(s[0])}</h2><p class="note">${esc(s[1])}</p><ul class="days">${DAYS.map((d, j) => d.s === i ? `<li><a href="#day-${j + 1}"><span class="n">${j + 1}</span><span>${esc(d.t)}</span><span aria-label="${S.done[j + 1] ? '완료' : ''}">${S.done[j + 1] ? '✓' : ''}</span></a></li>` : '').join('')}</ul>`).join('')}
+  <main class="w pad">${STAGES.map((s, i) => `<h2>${en(esc(s[0]))}</h2><p class="note">${en(esc(s[1]))}</p><ul class="days">${DAYS.map((d, j) => d.s === i ? `<li><a href="#day-${j + 1}"><span class="n">${j + 1}</span><span>${en(esc(d.t))}</span><span aria-label="${S.done[j + 1] ? '완료' : ''}">${S.done[j + 1] ? '✓' : ''}</span></a></li>` : '').join('')}</ul>`).join('')}
   <h2>진도와 메모 백업</h2><p class="txt">로그인하지 않으면 진도는 이 브라우저에만 저장됩니다. 브라우저를 바꾸거나 기록을 지우기 전에 파일로 받아두세요.</p>
   <div class="row"><button class="btn" id="export">백업 파일 받기</button><label class="btn" for="import">백업 불러오기</label><input id="import" type="file" accept=".json" style="width:1px;height:1px;opacity:0"></div><p id="msg" class="note" role="status"></p></main>`;
 }
@@ -205,8 +207,8 @@ function drawTerms(only) {
 function library() {
   const why = {'꼭': '30일 과정 중에 읽을 논문. 지정한 부분만 읽어도 충분합니다', '필요할 때': '해당 업무를 맡았을 때', '나중에': '실무가 돌아간 뒤에'};
   app.innerHTML = `<header><div class="w"><h1>논문과 자료</h1><p>논문은 초록, 그림, 결론, 필요한 장 순서로 읽으세요. 수식을 모두 따라갈 필요는 없습니다.</p></div></header>
-  <main class="w pad">${Object.keys(why).map(k => `<h2>${k} 읽을 논문</h2><p class="note">${why[k]}</p><ul class="res" style="margin-bottom:36px">${PAPERS.filter(p => p[0] === k).map(p => `<li style="grid-template-columns:minmax(0,1fr)"><div>${link(p[2], p[1])}<small>${esc(p[3])}. ${esc(p[4])}.</small></div></li>`).join('')}</ul>`).join('')}
-  <h2>더 깊이 공부할 때</h2><ul class="res" style="margin-bottom:36px">${MORE.map(m => `<li style="grid-template-columns:minmax(0,1fr)"><div>${link(m[1], m[0])}<small>${esc(m[2])}</small></div></li>`).join('')}</ul>
+  <main class="w pad">${Object.keys(why).map(k => `<h2>${k} 읽을 논문</h2><p class="note">${why[k]}</p><ul class="res" style="margin-bottom:36px">${PAPERS.filter(p => p[0] === k).map(p => `<li style="grid-template-columns:minmax(0,1fr)"><div>${link(p[2], p[1])}<small>${en(esc(p[3]) + '. ' + esc(p[4]))}.</small></div></li>`).join('')}</ul>`).join('')}
+  <h2>더 깊이 공부할 때</h2><ul class="res" style="margin-bottom:36px">${MORE.map(m => `<li style="grid-template-columns:minmax(0,1fr)"><div>${link(m[1], m[0])}<small>${en(esc(m[2]))}</small></div></li>`).join('')}</ul>
   <h2>날짜별 자료</h2><ul class="res">${DAYS.map((d, i) => `<li><a href="#day-${i + 1}">${i + 1}일차</a><div>${d.m.map(m => `${link(m[2], m[1])}<small>${esc(m[3])} · ${m[0]}분</small>`).join('')}</div></li>`).join('')}</ul></main>`;
 }
 
@@ -215,7 +217,7 @@ const KINDS = {api: ['클라우드 API', '가격은 100만 토큰당 입력 / �
 function models() {
   const f = {'': '전체', api: '클라우드 API', open: '오픈 웨이트', edge: '온디바이스', kr: '국내 모델'};
   app.innerHTML = `<header><div class="w"><h1>모델 동향</h1><p>${MODELS_DATE} 기준 주요 모델 ${MODELS.length}개와 한줄평입니다.</p></div></header>
-  <main class="w pad"><h2>지금의 흐름</h2><div class="trend">${TRENDS.map(t => `<div><h3>${esc(t[0])}</h3><p>${esc(t[1])}</p><a href="#day-${t[2]}">${t[2]}일차에서 배우기</a></div>`).join('')}</div>
+  <main class="w pad"><h2>지금의 흐름</h2><div class="trend">${TRENDS.map(t => { const seen = new Set(); return `<div><h3>${en(esc(t[0]), seen)}</h3><p>${en(esc(t[1]), seen)}</p><a href="#day-${t[2]}">${t[2]}일차에서 배우기</a></div>`; }).join('')}</div>
   <h2>모델과 한줄평</h2><p class="note" style="margin-bottom:14px">한줄평은 Claude가 공식 문서와 모델 카드를 읽고 쓴 의견이며, 직접 돌려본 후기가 아닙니다. Claude는 Anthropic의 모델이므로 Anthropic 평은 감안해서 읽으세요.</p>
   <div class="seg" role="group" aria-label="모델 종류">${Object.entries(f).map(([k, v]) => `<button class="btn" data-mk="${k}" aria-pressed="${k === mk}">${v}</button>`).join('')}</div>
   <div class="row"><input type="search" id="mq" aria-label="모델 검색" placeholder="제조사나 모델명으로 찾기" value="${esc(mq)}"></div><p id="mn" class="note" role="status"></p><div id="ml"></div></main>`;
@@ -225,7 +227,8 @@ function drawModels() {
   const words = mq.toLowerCase().match(/[a-z]+|[0-9.]+|[가-힣]+/g) || [];
   const hit = MODELS.filter(m => (!mk || (mk === 'kr' ? m.kr : m.kind === mk)) && words.every(x => (m.maker + ' ' + m.name).toLowerCase().includes(x)));
   $('#mn').textContent = hit.length ? `${hit.length}개` : '맞는 모델이 없습니다. 검색어를 줄이거나 ‘전체’를 눌러보세요.';
-  $('#ml').innerHTML = Object.entries(KINDS).map(([k, v]) => { const g = hit.filter(m => m.kind === k); return g.length ? `<h3 style="margin-top:28px;font-size:21px">${v[0]}</h3><p class="note" style="margin:0 0 10px">${v[1]}</p>` + g.map(m => `<article class="mdl"><div><small>${esc(m.maker)}</small><b>${link(m.url, m.name)}</b>${m.date ? `<small>${esc(m.date.replaceAll('-', '.'))}</small>` : ''}</div><div><p class="rv">${esc(m.review)}</p><small>${esc(m.spec)}${m.price ? ' · ' + esc(m.price) : ''}</small></div></article>`).join('') : ''; }).join('');
+  const seen = new Set();
+  $('#ml').innerHTML = Object.entries(KINDS).map(([k, v]) => { const g = hit.filter(m => m.kind === k); return g.length ? `<h3 style="margin-top:28px;font-size:21px">${v[0]}</h3><p class="note" style="margin:0 0 10px">${v[1]}</p>` + g.map(m => `<article class="mdl"><div><small>${esc(m.maker)}</small><b>${link(m.url, m.name)}</b>${m.date ? `<small>${esc(m.date.replaceAll('-', '.'))}</small>` : ''}</div><div><p class="rv">${en(esc(m.review), seen)}</p><small>${en(esc(m.spec), seen)}${m.price ? ' · ' + esc(m.price) : ''}</small></div></article>`).join('') : ''; }).join('');
 }
 
 function dashboard() {
